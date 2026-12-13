@@ -1,27 +1,31 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const baseURL = 'http://localhost:4200';
-
 export default defineConfig({
   testDir: './e2e',
-  fullyParallel: true,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  timeout: 30000,
+  fullyParallel: false,
+  reporter: 'list',
   use: {
-    baseURL,
+    baseURL: 'http://localhost:8100',
     trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+    geolocation: { latitude: -33.51648, longitude: -70.75877 },
+    permissions: ['geolocation'],
   },
   projects: [
     {
-      name: 'Mobile Chrome',
+      name: 'Android-Pixel-7',
       use: { ...devices['Pixel 7'] },
+    },
+    {
+      name: 'iOS-iPhone-14',
+      use: { ...devices['iPhone 14'], browserName: 'chromium' },
     },
   ],
   webServer: {
-    command: 'npm start -- --port 4200',
-    url: baseURL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
+    command: 'npm start',
+    url: 'http://localhost:8100',
+    reuseExistingServer: true,
+    timeout: 120000,
   },
 });

@@ -1,0 +1,13 @@
+# Etapa 1: Imagen base con JDK 21
+FROM eclipse-temurin:21-jdk-alpine as build
+WORKDIR /app
+COPY . .
+RUN ./mvnw clean package -DskipTests
+
+# Etapa 2: Entorno de ejecución liviano (JRE)
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+COPY --from=build /app/target/integramedica-citas-api-1.0.0.jar app.jar
+
+EXPOSE 8081
+ENTRYPOINT ["java", "-jar", "app.jar"]
